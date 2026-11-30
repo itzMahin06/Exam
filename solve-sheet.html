@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<script>
+(function(){
+  try{
+    var pref = localStorage.getItem('mc_theme') || 'system';
+    var dark = pref === 'night' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  }catch(e){}
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>সমাধান শীট | Exam - MAHIN'S CLASSROOM</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/solve-sheet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<div class="print-toolbar no-print">
+  <span class="ptb-title"><i class="fa-solid fa-file-lines"></i> সমাধান শীট</span>
+  <div class="ptb-actions">
+    <a href="#" id="backLink" class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,.4);">ফিরে যাও</a>
+    <button class="btn btn-amber btn-sm" id="printBtn"><i class="fa-solid fa-print"></i> প্রিন্ট / ডাউনলোড করো</button>
+  </div>
+</div>
+
+<div class="sheet-wrap">
+  <div class="sheet-info no-print" id="sheetInfo" style="display:none;">
+    <span>পৃষ্ঠা: <b id="infoPages">-</b></span>
+    <span>ফন্ট সাইজ: <b id="infoFont">-</b></span>
+    <label>ব্যাখ্যা:
+      <select id="modeSelect">
+        <option value="auto">অটো (সর্বোচ্চ ২ পৃষ্ঠায় ১০০ প্রশ্ন)</option>
+        <option value="full">পূর্ণ ব্যাখ্যা</option>
+        <option value="short">সংক্ষিপ্ত ব্যাখ্যা</option>
+        <option value="tiny">খুব সংক্ষিপ্ত</option>
+        <option value="none">ব্যাখ্যা ছাড়া (শুধু উত্তর)</option>
+      </select>
+    </label>
+    <span id="infoNote" class="small-note"></span>
+  </div>
+  <div id="sheetRoot">
+    <div class="loader"><span class="spinner"></span> লোড হচ্ছে...</div>
+  </div>
+</div>
+
+<script type="module">
+  import { getFirebase, doc, getDoc, collection, getDocs, query, where, limit } from "./assets/js/firebase-init.js";
+  import { guardPage } from "./assets/js/auth.js";
+  import { Cache } from "./assets/js/cache.js";
+  import { normalizeExam } from "./assets/js/bijoy.js";
+  import { renderSheet, toBn } from "./assets/js/solve-sheet.js";
+
+  const { user } = await guardPage({ needAuth: true, needProfile: true });
+  if (!user) throw new Error("redirecting");
+
+  const params = new URLSearchParams(location.search);
+  const examId = params.get("id");
+  const root = document.getElementById("sheetRoot");
+  document.getElementById("backLink").href = "dashboard.html";
+
+  function escapeHtml(s){ const d=document.createElement("div"); d.textContent = s||""; return d.innerHTML; }
+
+  function lockedMessage(msg) {
+    root.innerHTML = `
+      <div class="shell-narrow" style="padding:60px 20px;">
+        <div class="empty-state">
+          <div class="ico"><i class="fa-solid fa-lock"></i></div>
+          <p>${msg}</p>
+          <a class="btn btn-primary" href="courses.html">কোর্সসমূহ দেখো</a>
+        </div>
+      </div>`;
+  }
+
+  if (!examId) {
+    lockedMessage("কোনো পরীক্ষা নির্বাচন করা হয়নি।");
+    throw new Error("missing exam id");
+  }
+
+  const { db } = await getFirebase();
+
+  // Gate: the solve sheet only opens once the student has attempted this
+  // exam at least once (checked directly against Firestore, not the cache,
+  // so this can't be bypassed by an empty/stale local cache).
+  let attempted = false;
+  try {
+    const snap = await getDocs(query(
+      collection(db, "results"),
+      where("uid", "==", user.uid),
+      where("examId", "==", examId),
+      limit(1)
+    ));
+    attempted = !snap.empty;
+  } catch (err) {
+    console.error("Could not verify attempt:", err);
+  }
+
+  if (!attempted) {
+    lockedMessage("সমাধান শীট দেখতে হলে আগে অন্তত একবার এই পরীক্ষাটি সম্পন্ন করতে হবে।");
+    throw new Error("not attempted yet");
+  }
+
+  // Load the exam itself (cache-first, same key exam.js uses).
+  async function loadExam() {
+    const key = "exam_" + examId;
+    let exam = Cache.get(key);
+    if (!exam) {
+      const snap = await getDoc(doc(db, "exams", examId));
+      if (!snap.exists()) return null;
+      exam = { id: examId, ...snap.data() };
+      Cache.set(key, exam);
+    }
+    return exam;
+  }
+
+  const rawExam = await loadExam();
+  if (!rawExam || !Array.isArray(rawExam.questions)) {
+    lockedMessage("এই পরীক্ষাটি খুঁজে পাওয়া যায়নি।");
+    throw new Error("exam not found");
+  }
+
+  // Bijoy (SutonnyMJ) -> Unicode, so everything prints in SolaimanLipi
+  const exam = normalizeExam(rawExam);
+  document.getElementById("backLink").href = "course.html?id=" + encodeURIComponent(exam.courseId || "");
+
+  const modeSelect = document.getElementById("modeSelect");
+  const modeLabels = { full: "পূর্ণ ব্যাখ্যা", short: "সংক্ষিপ্ত ব্যাখ্যা", tiny: "খুব সংক্ষিপ্ত ব্যাখ্যা", none: "শুধু উত্তর" };
+
+  async function draw(mode) {
+    root.innerHTML = `<div class="loader"><span class="spinner"></span> শীট সাজানো হচ্ছে...</div>`;
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
+    let info = await renderSheet(root, exam, { mode });
+    let note = "";
+    if (info.mode === "failed") {
+      // the forced option could not fit on the allowed pages — fall back to auto
+      note = "এই অপশনে নির্ধারিত পৃষ্ঠায় ধরেনি, তাই অটো মোডে দেখানো হচ্ছে।";
+      modeSelect.value = "auto";
+      info = await renderSheet(root, exam, { mode: "auto" });
+    }
+    document.getElementById("sheetInfo").style.display = "flex";
+    document.getElementById("infoPages").textContent = toBn(info.pages);
+    document.getElementById("infoFont").textContent = toBn((info.fontSize).toFixed(1)) + " px";
+    if (!note && mode === "auto" && info.mode !== "full") {
+      note = `ব্যাখ্যা ${modeLabels[info.mode] || ""} করে ${toBn(info.pages)} পৃষ্ঠায় সাজানো হয়েছে।`;
+    }
+    document.getElementById("infoNote").textContent = note;
+  }
+
+  modeSelect.addEventListener("change", () => draw(modeSelect.value));
+  await draw("auto");
+
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
+</script>
+</body>
+</html>
