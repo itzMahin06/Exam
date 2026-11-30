@@ -1,0 +1,99 @@
+/* =========================================================
+   Solve sheet — A4, 3 columns, auto-fitted by solve-sheet.js
+   Always light palette (it is a paper document).
+   ========================================================= */
+@page { size: A4; margin: 0; }
+
+.sheet-wrap{ background:#DDD9CB; padding:18px clamp(4px, 2vw, 24px) 60px; min-height:100vh; }
+[data-theme="dark"] .sheet-wrap{ background:#0A100D; }
+
+.sheet-info{
+  max-width:210mm; margin:0 auto 12px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center;
+  font-size:13px; color:var(--ink-soft);
+}
+.sheet-info b{ color:var(--ink); }
+.sheet-info select{
+  border:1px solid var(--border); background:var(--surface, #fff); color:var(--ink);
+  border-radius:8px; padding:6px 10px; font-size:13px;
+}
+
+.sheet-stack{
+  --fs: 8px;
+  display:flex; flex-direction:column; align-items:center; gap:16px;
+  font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif;
+}
+
+.sheet-page{
+  position:relative; flex:0 0 auto;
+  width:210mm; height:296.4mm; box-sizing:border-box;
+  padding:6.5mm 7mm 5mm; background:#fff; color:#161616;
+  display:flex; flex-direction:column; overflow:hidden;
+  box-shadow:0 8px 28px rgba(0,0,0,.28);
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+
+/* watermark */
+.sheet-wm{
+  position:absolute; inset:-25%; z-index:0; pointer-events:none;
+  display:flex; flex-wrap:wrap; align-content:flex-start; justify-content:center;
+  transform:rotate(-28deg); opacity:.055;
+}
+.sheet-wm span{ font-size:15px; font-weight:800; color:#0B4F3F; white-space:nowrap; margin:15px 22px; font-family:'SolaimanLipi',sans-serif; }
+
+/* header (page 1) */
+.sheet-head{
+  position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  border-bottom:1.4px solid #0B4F3F; padding-bottom:1.6mm; margin-bottom:2.2mm;
+}
+.sh-brand{ font-weight:800; font-size:10px; letter-spacing:1.2px; color:#0B4F3F; white-space:nowrap; }
+.sh-title{ flex:1; text-align:center; font-weight:700; font-size:14px; line-height:1.25; color:#161616; }
+.sh-title small{ font-weight:400; font-size:10px; color:#555; }
+.sh-meta{ font-size:9px; color:#666; white-space:nowrap; }
+
+/* columns */
+.sheet-cols{
+  position:relative; z-index:1; flex:1; min-height:0;
+  display:grid; grid-template-columns:minmax(0,1fr) .6px minmax(0,1fr) .6px minmax(0,1fr); column-gap:1.6mm;
+}
+.sheet-cols .sep{ background:#c9d3ce; }
+.sheet-cols .col{ overflow:hidden; font-size:var(--fs); line-height:1.3; }
+
+.sheet-foot{
+  position:relative; z-index:1; text-align:center; font-size:7px; color:#888; padding-top:1mm; flex:0 0 auto;
+}
+
+/* hidden meter used for fitting */
+.sheet-meter{
+  position:absolute; left:-99999px; top:0; visibility:hidden; pointer-events:none;
+  --fs: 8px; font-size:var(--fs); line-height:1.3; font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif; color:#161616;
+}
+
+/* question block */
+.q{ padding-bottom:.62em; color:#161616; font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif; word-break:break-word; }
+.q .ud{ background:#F1EEE2; border-left:2px solid #D99A2B; padding:.2em .45em; margin-bottom:.25em; font-size:.95em; color:#444; }
+.q .qt{ font-weight:600; }
+.q .qn{ color:#0B4F3F; font-weight:800; }
+.q .qo{ margin-top:.14em; }
+.q .o{ display:inline; margin-right:.55em; }
+.q .o b{ font-weight:700; color:#666; font-family:'SolaimanLipi',sans-serif; }
+.q .o.c{
+  font-weight:700; color:#0B4F3F; background:#DDF0E4; padding:0 .22em; border-radius:.25em;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone;
+}
+.q .o.c b{ color:#0B4F3F; }
+.q .o.c::after{ content:" ✓"; }
+.q .qe{ margin-top:.16em; color:#3a3a3a; font-size:.93em; }
+.q .qe b{ color:#0B4F3F; }
+
+/* ---------------- print ---------------- */
+@media print{
+  html, body{ background:#fff !important; }
+  .topnav, .site-footer, .print-toolbar, .no-print{ display:none !important; }
+  .sheet-wrap{ background:#fff !important; padding:0 !important; min-height:0 !important; }
+  .sheet-stack{ display:block; gap:0; transform:none !important; height:auto !important; width:auto !important; }
+  .sheet-page{
+    box-shadow:none; margin:0;
+    break-after:page; page-break-after:always;
+  }
+  .sheet-page:last-child{ break-after:auto; page-break-after:auto; }
+}
