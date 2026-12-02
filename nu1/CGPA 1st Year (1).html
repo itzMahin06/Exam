@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CGPA 1st Year</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--bg:#f4f5fb;--surface:#fff;--text:#14162b;--muted:#6b7090;--line:#e4e6f2;--p1:#6d5dfc;--p2:#22d3ee;--ok:#10b981;--bad:#ef4444;--warn:#f59e0b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d1a;--surface:#151830;--text:#eef0ff;--muted:#9096ba;--line:#262a4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0d1a;--surface:#151830;--text:#eef0ff;--muted:#9096ba;--line:#262a4a;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;
+background-image:radial-gradient(600px 300px at 10% -5%,rgba(109,93,252,.25),transparent),radial-gradient(500px 300px at 95% 0,rgba(34,211,238,.2),transparent)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:880px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--line);background:var(--surface);border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.04em}
+.top b{background:linear-gradient(90deg,var(--p1),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.top button{border:1px solid var(--line);background:none;color:var(--text);border-radius:999px;padding:4px 10px;cursor:pointer}
+h1{font-size:clamp(30px,7vw,48px);margin:22px 0 4px;letter-spacing:-.03em;line-height:1.1}
+h1 span{background:linear-gradient(90deg,var(--p1),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 8px 30px rgba(20,22,60,.06)}
+.card h2{font-size:16px;margin:0 0 12px;display:flex;gap:8px;align-items:center}
+.n{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;font-size:12px;display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.grid{grid-template-columns:1fr}}
+input[type=text],select,input[type=number]{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+label{font-size:12px;color:var(--muted);font-weight:600}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:26px;text-align:center;cursor:pointer;color:var(--muted);transition:.2s}
+.drop:hover{border-color:var(--p1);color:var(--text)}
+.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--p1),var(--p2));box-shadow:0 6px 18px rgba(109,93,252,.35)}
+.btn.alt{background:var(--bg);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#cropBox{display:none}
+#cv{width:100%;touch-action:none;border-radius:12px;cursor:crosshair;background:#000;display:block}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.tag{display:inline-block;background:rgba(109,93,252,.12);color:var(--p1);padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+th{text-align:left;color:var(--muted);font-size:12px;padding:6px}td{padding:6px;border-top:1px solid var(--line)}
+td input,td select{padding:7px 8px}
+.st{font-size:13px;margin-top:10px;color:var(--muted)}
+/* photo card */
+#idc{position:relative;overflow:hidden;border-radius:22px;padding:22px;color:#fff;background:linear-gradient(135deg,#2a1f7a,#6d5dfc 55%,#0ea5c6);max-width:520px;margin:0 auto;font-family:Inter,system-ui,sans-serif}
+#idc::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12)}
+.ch{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.cn{font-size:24px;font-weight:800;margin:14px 0 0}.cc{opacity:.85;font-size:13px;min-height:18px}
+.cm{display:flex;gap:14px;align-items:center;margin:16px 0}
+.big{font-size:52px;font-weight:800;line-height:1}
+.cl{display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.2);font-weight:700;font-size:13px}
+.cs{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12px;background:rgba(0,0,0,.22);padding:10px 12px;border-radius:12px}
+.cs span:nth-child(even){text-align:right;font-weight:700}
+.cf{display:flex;justify-content:space-between;margin-top:12px;font-size:10px;opacity:.75;letter-spacing:.06em}
+#res{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><b>By MAHIN | NEUMERIX54</b><button id="th" aria-label="Toggle theme">◐ Theme</button></div>
+  <h1><span>CGPA</span> 1st Year</h1>
+  <p class="sub">NU Honours · Mathematics · Session 2024–25 · 1st Year Exam 2025</p>
+
+  <div class="card">
+    <h2><span class="n">1</span>Your details</h2>
+    <div class="grid">
+      <div><label>Name</label><input type="text" id="nm" placeholder="Your name"></div>
+      <div><label>College name (optional)</label><input type="text" id="cl" placeholder="College name"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>Upload result screenshot</h2>
+    <div class="drop" id="drop">📷 Tap to upload your result screenshot<input type="file" id="file" accept="image/*" hidden></div>
+    <div id="cropBox">
+      <p class="hint"><span class="tag">Tip</span> Drag on the image to crop <b>only the Course Code and GPA</b> columns. Remove names, roll number and other text.</p>
+      <canvas id="cv"></canvas>
+      <div class="row">
+        <button class="btn" id="calc">⚡ Calculate</button>
+        <button class="btn alt" id="full">Use full image</button>
+      </div>
+      <div class="st" id="st"></div>
+      <details class="hint"><summary>Show scanned text</summary><pre id="raw" style="white-space:pre-wrap;font-size:12px"></pre></details>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>Courses &amp; GPA <span class="tag">editable</span></h2>
+    <div class="tw"><table><thead><tr><th>Code</th><th>Course</th><th>Credit</th><th>GPA</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <p class="hint">Scanned values fill in automatically. Check them and fix any mistakes, or type GPAs by hand. Credits follow the official NU syllabus (36 in total with Physics + Chemistry as the two optional groups). You can still edit them if your group differs.</p>
+    <div class="row"><button class="btn" id="go">Show result card</button></div>
+  </div>
+
+  <div id="res">
+    <div class="card">
+      <h2><span class="n">4</span>Result card</h2>
+      <div id="idc">
+        <div class="ch"><span>National University</span><span>Hons 1st Year · 2025</span></div>
+        <div class="cn" id="cName">Student</div><div class="cc" id="cCol"></div>
+        <div class="cm"><div><div class="big" id="cG">0.00</div><div style="font-size:11px;opacity:.8">CGPA / 4.00</div></div><div><span class="cl" id="cCls">—</span><div style="font-size:12px;margin-top:6px;opacity:.85" id="cInfo"></div></div></div>
+        <div class="cs" id="cS"></div>
+        <div class="cf"><span>B.S. (Hons) Mathematics · 2024–25</span><span>CGPA 1st Year · NEUMERIX54</span></div>
+      </div>
+      <div class="row" style="justify-content:center"><button class="btn" id="dl">⬇ Download card (PNG)</button></div>
+    </div>
+  </div>
+  <p class="hint" style="text-align:center">Class scale used: First Class 3.00+ · Second Class 2.25–2.99 · Third Class 2.00–2.24 · Below 2.00 = not passed.<br>This is an unofficial estimate. Always rely on the official NU result.</p>
+</div>
+
+<script>
+const COURSES=[
+["8211571","History of Bangladesh: Language, Culture and Identity",4],
+["8212757","Physics-I (Mechanics, Properties of Matter, Waves & Optics)",4],
+["8212759","Physics-II (Heat, Thermodynamics and Radiation)",2],
+["8212857","Chemistry-I",4],
+["8212858","Chemistry-I Practical",2],
+["8213751","Fundamentals of Mathematics",4],
+["8213753","Fundamentals of Calculus",4],
+["8213755","Linear Algebra and Analytic Geometry",4],
+["8213756","Math Lab – Practical 1",4],
+["8216651","Information and Communication Technology (ICT)",3],
+["8216652","ICT Lab",1]];
+const GP=[["A+",4],["A",3.75],["A-",3.5],["B+",3.25],["B",3],["B-",2.75],["C+",2.5],["C",2.25],["D",2],["F",0]];
+const $=id=>document.getElementById(id);
+const tb=$("tb");
+COURSES.forEach((c,i)=>{const r=document.createElement("tr");
+r.innerHTML=`<td>${c[0]}</td><td>${c[1].replace(/&/g,"&amp;")}</td><td><input type="number" step="0.5" min="0" value="${c[2]}" id="cr${i}" style="width:70px"></td><td><select id="gp${i}" style="width:110px"><option value="">—</option>${GP.map(g=>`<option value="${g[1]}">${g[1].toFixed(2)} (${g[0]})</option>`).join("")}</select></td>`;tb.appendChild(r)});
+$("th").onclick=()=>{const d=document.documentElement;const dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark"};
+
+// ---- crop ----
+const cv=$("cv"),ctx=cv.getContext("2d");let img=null,sel=null,drag=null,sc=1;
+$("drop").onclick=()=>$("file").click();
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{img=im;const w=Math.min(im.width,900);sc=w/im.width;cv.width=w;cv.height=im.height*sc;sel={x:0,y:0,w:im.width,h:im.height};$("cropBox").style.display="block";draw();$("st").textContent=""};im.src=URL.createObjectURL(f)};
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);if(!sel)return;
+ctx.fillStyle="rgba(0,0,0,.55)";const x=sel.x*sc,y=sel.y*sc,w=sel.w*sc,h=sel.h*sc;
+ctx.fillRect(0,0,cv.width,y);ctx.fillRect(0,y+h,cv.width,cv.height-y-h);ctx.fillRect(0,y,x,h);ctx.fillRect(x+w,y,cv.width-x-w,h);
+ctx.strokeStyle="#22d3ee";ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.strokeRect(x,y,w,h);ctx.setLineDash([])}
+function pt(e){const r=cv.getBoundingClientRect();return{x:Math.max(0,Math.min(img.width,(e.clientX-r.left)/r.width*img.width)),y:Math.max(0,Math.min(img.height,(e.clientY-r.top)/r.height*img.height))}}
+cv.onpointerdown=e=>{if(!img)return;cv.setPointerCapture(e.pointerId);drag=pt(e)};
+cv.onpointermove=e=>{if(!drag)return;const p=pt(e);sel={x:Math.min(drag.x,p.x),y:Math.min(drag.y,p.y),w:Math.abs(p.x-drag.x),h:Math.abs(p.y-drag.y)};draw()};
+cv.onpointerup=()=>{drag=null;if(sel&&(sel.w<20||sel.h<20))sel={x:0,y:0,w:img.width,h:img.height};draw()};
+$("full").onclick=()=>{sel={x:0,y:0,w:img.width,h:img.height};draw()};
+
+// ---- OCR ----
+function prep(){const s=Math.max(1,Math.min(3,1600/Math.max(sel.w,1)));const c=document.createElement("canvas");c.width=sel.w*s;c.height=sel.h*s;const g=c.getContext("2d");g.drawImage(img,sel.x,sel.y,sel.w,sel.h,0,0,c.width,c.height);
+const d=g.getImageData(0,0,c.width,c.height),a=d.data;let sum=0;for(let i=0;i<a.length;i+=4)sum+=(a[i]+a[i+1]+a[i+2])/3;const dark=sum/(a.length/4)<110;
+for(let i=0;i<a.length;i+=4){let v=(a[i]+a[i+1]+a[i+2])/3;if(dark)v=255-v;v=v>150?255:v<90?0:v;a[i]=a[i+1]=a[i+2]=v}g.putImageData(d,0,0);return c}
+function snap(t){t=t.replace(",",".");let v=parseFloat(t);if(isNaN(v))return null;if(v>=100)v/=100;else if(v>4&&v<=40)v/=10;if(v<0||v>4.01)return null;
+let best=null,bd=9;GP.forEach(g=>{const d=Math.abs(g[1]-v);if(d<bd){bd=d;best=g[1]}});return bd<=0.13?best:null}
+function parse(text){const found={};const lines=text.split(/\n/);
+lines.forEach(l=>{const L=l.replace(/[Oo]/g,m=>m==="O"?"0":m);const m=L.match(/8[2Z]\d{5}/);if(!m)return;const code=m[0].replace("Z","2");if(!COURSES.some(c=>c[0]===code))return;
+const rest=L.slice(L.indexOf(m[0])+7);let gv=null;
+const num=rest.match(/[0-4][.,]\d{1,2}|\b[0-4]\d{2}\b|\b[0-4]\b/);if(num)gv=snap(num[0]);
+if(gv===null){const lt=rest.match(/\b(A\+|A-|A|B\+|B-|B|C\+|C|D|F)\b/);if(lt)gv=GP.find(g=>g[0]===lt[1])[1]}
+if(gv!==null)found[code]=gv});return found}
+$("calc").onclick=async()=>{const st=$("st"),b=$("calc");b.disabled=true;st.textContent="Loading scanner…";
+try{if(typeof Tesseract==="undefined")throw new Error("no-lib");
+const w=await Promise.race([Tesseract.createWorker("eng",1,{langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int",logger:m=>{if(m.status)st.textContent="Scanning: "+m.status+" "+Math.round((m.progress||0)*100)+"%"}}),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),25000))]);
+await w.setParameters({tessedit_char_whitelist:"0123456789.,ABCDF+-OZ ",preserve_interword_spaces:"1",tessedit_pageseg_mode:"6"});
+const r=await w.recognize(prep());await w.terminate();const f=parse(r.data.text);const n=Object.keys(f).length;
+COURSES.forEach((c,i)=>{if(f[c[0]]!==undefined)$("gp"+i).value=f[c[0]]});
+st.textContent=n?`✅ Found ${n} of ${COURSES.length} courses. Please check the table below and fill any missing GPA.`:"⚠ No course codes were recognised. Try a tighter crop, or enter GPAs in the table.";
+}catch(e){st.textContent="⚠ Automatic scan isn’t available in this environment ("+e.message+"). Please enter the GPAs in the table below."}
+b.disabled=false;$("tb").scrollIntoView({behavior:"smooth",block:"center"})};
+
+// ---- improved OCR (overrides the earlier prep/parse/calc) ----
+function prep(mode){const s=Math.max(1,Math.min(4,2200/Math.max(sel.w,1)));const c=document.createElement("canvas");c.width=Math.round(sel.w*s);c.height=Math.round(sel.h*s);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,sel.x,sel.y,sel.w,sel.h,0,0,c.width,c.height);
+const d=g.getImageData(0,0,c.width,c.height),a=d.data;let sum=0;for(let i=0;i<a.length;i+=4)sum+=(a[i]+a[i+1]+a[i+2])/3;const dark=sum/(a.length/4)<128;
+for(let i=0;i<a.length;i+=4){let v=(a[i]+a[i+1]+a[i+2])/3;if(dark)v=255-v;if(mode===1)v=Math.max(0,Math.min(255,(v-128)*1.8+128));else v=v>140?255:0;a[i]=a[i+1]=a[i+2]=v}g.putImageData(d,0,0);
+const p=document.createElement("canvas");p.width=c.width+80;p.height=c.height+80;const q=p.getContext("2d");q.fillStyle="#fff";q.fillRect(0,0,p.width,p.height);q.drawImage(c,40,40);return p}
+function fixD(s){return s.replace(/[Oo]/g,"0").replace(/[Il|]/g,"1").replace(/S/g,"5").replace(/Z/g,"2").replace(/B/g,"8")}
+function matchCode(tok){const t=fixD(tok).replace(/\D/g,"");if(t.length<6)return null;for(const c of COURSES)if(t.includes(c[0]))return c[0];if(t.length!==7)return null;let best=null,bd=9;COURSES.forEach(c=>{let d=0;for(let i=0;i<7;i++)if(c[0][i]!==t[i])d++;if(d<bd){bd=d;best=c[0]}});return bd<=2?best:null}
+function gradeFrom(s){s=s.replace(/,/g,".");let m=s.match(/[0-4]\s?\.\s?\d{1,2}/);if(m)return snap(m[0].replace(/\s/g,""));m=s.match(/(^|\s)[0-4]\d{2}(\s|$)/);if(m)return snap(m[0].trim());m=s.match(/(^|\s)(A\+|A-|A|B\+|B-|B|C\+|C|D|F)(\s|$)/);if(m)return GP.find(g=>g[0]===m[2])[1];return null}
+function parse(text){const f={},codes=[],loose=[];
+text.split(/\n/).forEach(l=>{const toks=l.trim().split(/\s+/);let ci=-1,code=null;for(let i=0;i<toks.length;i++){const m=matchCode(toks[i]);if(m){ci=i;code=m;break}}
+if(code){if(!codes.includes(code))codes.push(code);const g=gradeFrom(toks.slice(ci+1).join(" "));if(g!==null&&f[code]===undefined)f[code]=g}else{const g=gradeFrom(l);if(g!==null)loose.push(g)}});
+if(Object.keys(f).length<codes.length&&loose.length===codes.length)codes.forEach((c,i)=>{if(f[c]===undefined)f[c]=loose[i]});return f}
+$("calc").onclick=async()=>{const st=$("st"),b=$("calc");b.disabled=true;st.textContent="Loading scanner…";
+try{if(typeof Tesseract==="undefined")throw new Error("no-lib");
+const w=await Promise.race([Tesseract.createWorker("eng",1,{langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int",logger:m=>{if(m.status)st.textContent="Scanning: "+m.status+" "+Math.round((m.progress||0)*100)+"%"}}),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),25000))]);
+const all={};let raw="";
+for(const [mode,psm] of [[1,"6"],[2,"6"],[1,"4"],[1,"11"]]){await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:"1"});const r=await w.recognize(prep(mode));raw+="--- pass "+mode+"/"+psm+" ---\n"+r.data.text+"\n";const f=parse(r.data.text);for(const k in f)if(all[k]===undefined)all[k]=f[k];if(Object.keys(all).length>=COURSES.length)break}
+await w.terminate();$("raw").textContent=raw;const n=Object.keys(all).length;
+COURSES.forEach((c,i)=>{if(all[c[0]]!==undefined)$("gp"+i).value=all[c[0]]});
+st.textContent=n?`✅ Found ${n} of ${COURSES.length} courses. Please check the table below and fill any missing GPA.`:"⚠ No course codes were recognised. Try a tighter crop (only the code and GPA columns), or enter GPAs in the table.";
+}catch(e){st.textContent="⚠ Automatic scan isn’t available here ("+e.message+"). Please enter the GPAs in the table below."}
+b.disabled=false;$("tb").scrollIntoView({behavior:"smooth",block:"center"})};
+
+// ---- result ----
+function cls(g){return g>=3?"First Class":g>=2.25?"Second Class":g>=2?"Third Class":"Not Passed"}
+$("go").onclick=()=>{let tc=0,tp=0,n=0,fail=0;const rows=[];
+COURSES.forEach((c,i)=>{const gv=$("gp"+i).value,cr=parseFloat($("cr"+i).value)||0;if(gv==="")return;const g=parseFloat(gv);tc+=cr;tp+=cr*g;n++;if(g===0)fail++;rows.push([c[1].split(" (")[0].replace(/^History of Bangladesh.*/,"History of Bangladesh"),g])});
+if(!n){alert("Please add at least one GPA.");return}
+const cg=tp/tc;$("cName").textContent=$("nm").value.trim()||"Student";$("cCol").textContent=$("cl").value.trim();
+$("cG").textContent=cg.toFixed(2);$("cCls").textContent=fail?"Not Passed (F in "+fail+")":cls(cg);
+$("cInfo").textContent=n+"/"+COURSES.length+" courses · "+tc+" credits";
+$("cS").innerHTML=rows.map(r=>`<span>${r[0]}</span><span>${r[1].toFixed(2)}</span>`).join("");
+$("res").style.display="block";$("res").scrollIntoView({behavior:"smooth"})};
+$("dl").onclick=async()=>{try{const c=await html2canvas($("idc"),{scale:3,backgroundColor:null});const a=document.createElement("a");a.download="cgpa-1st-year-"+($("nm").value.trim()||"card")+".png";a.href=c.toDataURL("image/png");a.click()}catch(e){alert("Download isn’t available here. Please take a screenshot of the card.")}};
+</script>
+</body>
+</html>
